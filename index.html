@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff4d8" />
+    <title>The Potato Protocol™</title>
+    <style>
+      /* ================================================================ */
+      /* ======================= CSS ==================================== */
+      /* ================================================================ */
+      :root {
+        --ink: #30251e;
+        --cream: #fff4d8;
+        --paper: #fffdf5;
+        --yellow: #ffd86f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100svh;
+        min-height: 100svh;
+        overflow: hidden;
+        color: var(--ink);
+        font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+        background:
+          radial-gradient(circle at 15% 15%, #ffe8a6 0 2px, transparent 3px),
+          radial-gradient(circle at 80% 30%, #ffc9a6 0 2px, transparent 3px),
+          linear-gradient(135deg, #fff4d8, #ffe7e0 55%, #e8f7df);
+        background-size:
+          38px 38px,
+          53px 53px,
+          auto;
+        overflow-x: hidden;
+      }
+      button,
+      a {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .topbar {
+        position: absolute;
+        top: 18px;
+        right: 20px;
+        z-index: 20;
+      }
+      .info {
+        width: 42px;
+        height: 42px;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: #fffdf2;
+        font-weight: 900;
+        font-size: 20px;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+      .tooltip {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 52px;
+        width: min(330px, calc(100vw - 32px));
+        padding: 16px;
+        background: #fffdf5;
+        border: 2px solid var(--ink);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .topbar:hover .tooltip,
+      .topbar:focus-within .tooltip {
+        display: block;
+      }
+      .tooltip strong {
+        font-size: 15px;
+      }
+      .tooltip a {
+        color: #8b4e24;
+        font-weight: 800;
+      }
+      main {
+        width: min(900px, 100%);
+        height: 100svh;
+        min-height: 0;
+        margin: auto;
+        padding: 62px 16px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        overflow: hidden;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        font-weight: 900;
+        text-transform: uppercase;
+        opacity: 0.65;
+      }
+      h1 {
+        font-size: clamp(38px, 8vw, 72px);
+        line-height: 0.98;
+        margin: 12px 0 8px;
+        letter-spacing: -0.06em;
+        text-shadow: 3px 4px 0 #fff;
+      }
+      .subtitle {
+        font-size: clamp(14px, 2.5vw, 18px);
+        max-width: 560px;
+        line-height: 1.3;
+        margin: 0 auto 8px;
+      }
+      .stage {
+        width: min(680px, 100%);
+        height: min(68vh, 560px);
+        min-height: 270px;
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+      .letter-wrap {
+        position: relative;
+        transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+      }
+      .letter-wrap:hover {
+        transform: rotate(-2deg) scale(1.04);
+      }
+      .letter {
+        width: 270px;
+        height: 190px;
+        border: 3px solid var(--ink);
+        border-radius: 12px;
+        background: linear-gradient(145deg, #fffdf7, #ffe6ba);
+        box-shadow: 9px 10px 0 #30251e;
+        position: relative;
+        overflow: hidden;
+      }
+      .letter:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(145deg, transparent 49%, #f7d99c 50%);
+        clip-path: polygon(0 100%, 50% 43%, 100% 100%);
+      }
+      .letter:after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 55%;
+        background: #f9dca4;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        border-bottom: 2px solid #30251e;
+      }
+      .seal {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        top: 54%;
+        transform: translate(-50%, -50%);
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #ef6571;
+        border: 3px solid var(--ink);
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        box-shadow: 2px 3px 0 #30251e;
+      }
+      .stamp {
+        position: absolute;
+        z-index: 3;
+        right: 13px;
+        top: 12px;
+        font-size: 10px;
+        font-weight: 900;
+        transform: rotate(9deg);
+        border: 2px dashed #b35e46;
+        padding: 4px;
+        color: #b35e46;
+      }
+      .game {
+        display: none;
+        width: 100%;
+        animation: pop 0.7s cubic-bezier(0.15, 1.7, 0.4, 1) both;
+      }
+      .game.show {
+        display: block;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: scale(0.3) rotate(-18deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) rotate(0);
+        }
+      }
+      .instruction {
+        font-weight: 900;
+        font-size: clamp(19px, 4vw, 27px);
+        margin: 0 0 5px;
+      }
+      .subinstruction {
+        font-size: 13px;
+        opacity: 0.7;
+        margin: 0 0 6px;
+      }
+      .potato-zone {
+        height: 180px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        touch-action: none;
+      }
+      .potato {
+        width: 150px;
+        height: 112px;
+        position: relative;
+        cursor: grab;
+        touch-action: none;
+        filter: drop-shadow(0 9px 5px #5b3b2830);
+        z-index: 4;
+        user-select: none;
+      }
+      .potato:active {
+        cursor: grabbing;
+      }
+      .tuber {
+        position: absolute;
+        inset: 9px 4px 7px;
+        background: radial-gradient(
+          ellipse at 30% 25%,
+          #dca76a,
+          #b8793e 65%,
+          #8d552f
+        );
+        border: 3px solid #654126;
+        border-radius: 48% 52% 43% 57%/53% 43% 57% 47%;
+        transform: rotate(-7deg);
+        box-shadow:
+          inset -8px -8px 0 #75452433,
+          inset 5px 5px 0 #fff3;
+      }
+      .spot {
+        position: absolute;
+        width: 7px;
+        height: 5px;
+        border-radius: 50%;
+        background: #744a2c;
+        opacity: 0.7;
+      }
+      .s1 {
+        left: 25px;
+        top: 26px;
+      }
+      .s2 {
+        right: 25px;
+        top: 20px;
+      }
+      .s3 {
+        left: 44px;
+        bottom: 19px;
+      }
+      .s4 {
+        right: 18px;
+        bottom: 30px;
+      }
+      .eye {
+        position: absolute;
+        top: 41px;
+        width: 11px;
+        height: 16px;
+        border-radius: 50%;
+        background: #241b17;
+        z-index: 2;
+        animation: blink 4s infinite;
+      }
+      .eye.left {
+        left: 50px;
+      }
+      .eye.right {
+        left: 82px;
+      }
+      @keyframes blink {
+        0%,
+        46%,
+        50%,
+        100% {
+          transform: scaleY(1);
+        }
+        48% {
+          transform: scaleY(0.1);
+        }
+      }
+      .cheek {
+        position: absolute;
+        top: 63px;
+        width: 17px;
+        height: 9px;
+        border-radius: 50%;
+        background: #f18a7e;
+        opacity: 0.8;
+        z-index: 2;
+      }
+      .cheek.l {
+        left: 35px;
+      }
+      .cheek.r {
+        left: 93px;
+      }
+      .mouth {
+        position: absolute;
+        left: 67px;
+        top: 63px;
+        width: 16px;
+        height: 9px;
+        border-bottom: 3px solid #302019;
+        border-radius: 50%;
+        z-index: 3;
+      }
+      .limb {
+        position: absolute;
+        width: 29px;
+        height: 7px;
+        background: #9c6138;
+        border: 2px solid #654126;
+        border-radius: 9px;
+        z-index: 0;
+        transform-origin: right center;
+      }
+      .arm.l {
+        left: -15px;
+        top: 42px;
+        transform: rotate(25deg);
+        animation: wave 0.55s infinite alternate;
+      }
+      .arm.r {
+        right: -15px;
+        top: 44px;
+        transform-origin: left center;
+        transform: rotate(-25deg);
+        animation: wave 0.5s infinite alternate-reverse;
+      }
+      .leg {
+        width: 8px;
+        height: 24px;
+        position: absolute;
+        top: 96px;
+        background: #8b542f;
+        border: 2px solid #654126;
+        border-radius: 8px;
+        z-index: -1;
+        transform-origin: top;
+        animation: legs 0.22s infinite alternate;
+      }
+      .leg.l {
+        left: 42px;
+      }
+      .leg.r {
+        right: 42px;
+        animation-delay: 0.11s;
+      }
+      @keyframes wave {
+        to {
+          transform: rotate(65deg);
+        }
+      }
+      @keyframes legs {
+        to {
+          transform: rotate(25deg) translateY(3px);
+        }
+      }
+      .potato.dragging {
+        transform: scale(1.18) rotate(8deg);
+        filter: drop-shadow(0 15px 7px #5b3b2860);
+      }
+      .buckets {
+        display: flex;
+        justify-content: center;
+        gap: 22px;
+        flex-wrap: wrap;
+        margin: 0 auto;
+      }
+      .bucket {
+        width: 190px;
+        min-height: 118px;
+        border: 3px dashed var(--ink);
+        border-radius: 14px 14px 28px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-weight: 1000;
+        transition: 0.2s;
+        position: relative;
+      }
+      .bucket:before {
+        content: "";
+        position: absolute;
+        top: -8px;
+        left: -5px;
+        right: -5px;
+        height: 14px;
+        border: 3px solid var(--ink);
+        border-radius: 10px;
+        background: inherit;
+      }
+      .bucket.yes {
+        background: #d8f3d9;
+      }
+      .bucket.no {
+        background: #ffd9df;
+      }
+      .bucket.over {
+        transform: scale(1.1) rotate(-3deg);
+        box-shadow: 0 0 0 7px #fff9;
+      }
+      .bucket .emoji {
+        font-size: 35px;
+      }
+      .bucket small {
+        font-size: 11px;
+        opacity: 0.65;
+      }
+      .result {
+        display: none;
+        max-width: 620px;
+        margin: 18px auto 0;
+        padding: 24px 18px;
+        border: 3px solid var(--ink);
+        border-radius: 22px;
+        background: #fffdf5;
+        box-shadow: 7px 8px 0 var(--ink);
+        animation: pop 0.55s both;
+      }
+      .result.show {
+        display: block;
+      }
+      .result h2 {
+        font-size: clamp(26px, 5vw, 42px);
+        margin: 0 0 8px;
+      }
+      .result p {
+        margin: 5px auto 15px;
+        line-height: 1.5;
+      }
+      .mail-btn,
+      .again {
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        padding: 12px 17px;
+        font-weight: 1000;
+        background: var(--yellow);
+        box-shadow: 4px 4px 0 var(--ink);
+        display: inline-block;
+        color: var(--ink);
+        text-decoration: none;
+        margin: 6px;
+      }
+      .again {
+        background: #fff;
+      }
+      .footer {
+        font-size: 11px;
+        opacity: 0.55;
+        margin-top: auto;
+        padding-top: 25px;
+      }
+      .confetti {
+        position: fixed;
+        top: -20px;
+        width: 10px;
+        height: 14px;
+        z-index: 30;
+        pointer-events: none;
+        animation: fall var(--dur) linear forwards;
+        left: var(--x);
+        background: var(--c);
+        transform: rotate(var(--r));
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(110vh) rotate(900deg);
+          opacity: 0.2;
+        }
+      }
+      .sad-mode {
+        filter: saturate(0.6);
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px) rotate(-1deg);
+        }
+        75% {
+          transform: translateX(5px) rotate(1deg);
+        }
+      }
+
+      .potato .tears {
+        display: none;
+        position: absolute;
+        z-index: 5;
+        top: 54px;
+        left: 43px;
+        width: 12px;
+        height: 24px;
+        border-radius: 60% 40% 65% 35%;
+        background: #74c9f4;
+        box-shadow: 42px 2px 0 -1px #74c9f4;
+        transform: rotate(12deg);
+        animation: tearfall 0.45s infinite alternate;
+      }
+      @keyframes tearfall {
+        to {
+          transform: translateY(17px) rotate(12deg);
+          opacity: 0.25;
+        }
+      }
+      .potato .happy-mouth {
+        display: none;
+        position: absolute;
+        z-index: 4;
+        left: 64px;
+        top: 59px;
+        width: 25px;
+        height: 17px;
+        border-radius: 5px 5px 18px 18px;
+        background: #4b251b;
+        border: 2px solid #4b251b;
+      }
+      .potato .sparkle {
+        display: none;
+        position: absolute;
+        z-index: 7;
+        color: #fff4a8;
+        font-size: 25px;
+        text-shadow: 0 0 8px #fff;
+        animation: sparkle 0.35s infinite alternate;
+      }
+      .potato .sparkle.one {
+        top: -13px;
+        left: 15px;
+      }
+      .potato .sparkle.two {
+        top: -22px;
+        right: 9px;
+        animation-delay: 0.2s;
+      }
+      @keyframes sparkle {
+        to {
+          transform: scale(1.7) rotate(25deg);
+          opacity: 0.45;
+        }
+      }
+      .potato.mood-no .tears,
+      .potato.mood-yes .sparkle,
+      .potato.mood-yes .happy-mouth {
+        display: block;
+      }
+      .potato.mood-no .eye {
+        height: 11px;
+        top: 45px;
+        transform: rotate(18deg);
+      }
+      .potato.mood-no .mouth {
+        border-bottom: 0;
+        border-top: 3px solid #302019;
+        border-radius: 50%;
+        top: 69px;
+      }
+      .potato.mood-yes .mouth {
+        display: none;
+      }
+      .potato.mood-yes .eye {
+        height: 9px;
+        top: 43px;
+        border-radius: 50% 50% 0 0;
+      }
+      .potato.mood-yes .cheek {
+        transform: scale(1.45);
+      }
+      .potato.mood-yes {
+        animation: happy-bounce 0.23s infinite alternate;
+      }
+      .potato.mood-no {
+        animation: sad-shiver 0.18s infinite alternate;
+      }
+      @keyframes happy-bounce {
+        to {
+          translate: 0 -10px;
+          rotate: 5deg;
+        }
+      }
+      @keyframes sad-shiver {
+        to {
+          translate: 0 2px;
+          rotate: -3deg;
+        }
+      }
+      .bucket {
+        user-select: none;
+        pointer-events: none;
+      }
+      .bucket.yes {
+        box-shadow: inset 0 0 0 0 #fff;
+        transition: 0.18s;
+      }
+      .bucket.no {
+        transition: 0.18s;
+      }
+      .bucket.yes.over {
+        transform: scale(1.16) rotate(4deg);
+        box-shadow:
+          0 0 28px #ffe56a,
+          0 0 0 8px #fff9;
+      }
+      .bucket.no.over {
+        transform: scale(1.16) rotate(-4deg);
+        box-shadow:
+          0 0 28px #9ac9ff,
+          0 0 0 8px #fff9;
+      }
+      #fxCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 40;
+      }
+      #rainLayer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 35;
+        display: none;
+        overflow: hidden;
+      }
+      #greyWash {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 34;
+        background: rgba(48, 55, 67, 0.58);
+        backdrop-filter: grayscale(1);
+        opacity: 0;
+        transition: opacity 1.4s;
+      }
+      body.sad-mode #greyWash {
+        opacity: 1;
+      }
+      body.sad-mode #rainLayer {
+        display: block;
+      }
+      body.sad-mode {
+        filter: grayscale(1);
+      }
+      .raindrop {
+        position: absolute;
+        top: -35px;
+        width: 2px;
+        height: 24px;
+        background: linear-gradient(transparent, #b7d0e6);
+        opacity: 0.75;
+        animation: rainfall linear infinite;
+      }
+      @keyframes rainfall {
+        to {
+          transform: translate3d(-35px, 110vh, 0);
+        }
+      }
+      body.sad-mode .result {
+        background: #dce0e5;
+        color: #39414b;
+      }
+      body.sad-mode .bucket {
+        filter: grayscale(1);
+      }
+      .result {
+        z-index: 45;
+        position: relative;
+      }
+      @media (max-height: 650px) {
+        h1 {
+          font-size: clamp(32px, 7vh, 54px);
+          margin: 7px 0;
+        }
+        .stage {
+          height: 62vh;
+          min-height: 230px;
+        }
+        .letter {
+          transform: scale(0.85);
+        }
+      }
+
+      @media (max-width: 500px) {
+        main {
+          padding-top: 76px;
+        }
+        .stage {
+          min-height: 350px;
+        }
+        .bucket {
+          width: 145px;
+          min-height: 110px;
+        }
+        .buckets {
+          gap: 14px;
+        }
+        .letter {
+          width: 245px;
+          height: 175px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================================================================ -->
+    <!-- ======================= HTML =================================== -->
+    <!-- ================================================================ -->
+    <div class="topbar">
+      <button
+        class="info"
+        aria-label="About this website"
+        aria-expanded="false"
+        id="infoBtn"
+      >
+        i
+      </button>
+      <div class="tooltip" id="tooltip" role="note">
+        <strong>🔍 The Potato Transparency Bureau</strong><br />
+        This is a single-file webpage. Your choice stays in this browser until
+        you click the email button; that opens your own mail app with a
+        prefilled draft. Nothing is sent automatically.<br /><br />
+        <b>Tech used:</b> HTML, CSS, JavaScript (pointer dragging, animations,
+        <code>mailto:</code> link)<br /><br />
+        <a id="sourceLink" href="view-source:" target="_blank" rel="noopener"
+          >Inspect this page's source (STRG+U) ↗</a
+        ><br />
+      </div>
+    </div>
+    <main id="main">
+      <h1>THE POTATO<br />PROTOCOL™</h1>
+      <section class="stage" aria-label="Invitation">
+        <div id="letterStage">
+          <div class="letter-wrap">
+            <div class="letter" aria-label="A sealed invitation">
+              <div class="stamp">TOP SPUD</div>
+              <div class="seal">🥔</div>
+            </div>
+          </div>
+        </div>
+        <div class="game" id="game">
+          <p class="instruction">Drag the potato.</p>
+          <div class="potato-zone" id="potatoZone">
+            <div
+              class="potato"
+              id="potato"
+              role="img"
+              aria-label="A cute potato with eyes, arms and wobbly legs"
+            >
+              <div class="limb arm l"></div>
+              <div class="limb arm r"></div>
+              <div class="leg l"></div>
+              <div class="leg r"></div>
+              <div class="tuber">
+                <i class="spot s1"></i><i class="spot s2"></i
+                ><i class="spot s3"></i><i class="spot s4"></i>
+              </div>
+              <i class="eye left"></i><i class="eye right"></i
+              ><i class="cheek l"></i><i class="cheek r"></i
+              ><i class="mouth"></i><i class="tears"></i
+              ><i class="happy-mouth"></i><i class="sparkle one">✦</i
+              ><i class="sparkle two">✧</i>
+            </div>
+          </div>
+          <div class="buckets">
+            <div
+              class="bucket yes"
+              data-answer="yes"
+              tabindex="0"
+              role="button"
+              aria-label="Yes bucket"
+            >
+              <span class="emoji">🥳</span> YES, ABSOLUTELY<small
+                >the potato yearns for joy</small
+              >
+            </div>
+            <div
+              class="bucket no"
+              data-answer="no"
+              tabindex="0"
+              role="button"
+              aria-label="No bucket"
+            >
+              <span class="emoji">🫠</span> NO, THANK YOU<small
+                >the potato respects boundaries</small
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="result" id="result" aria-live="polite">
+        <h2 id="resultTitle"></h2>
+        <p id="resultText"></p>
+        <a class="mail-btn" id="mailBtn" href="#">TRANSMIT OFFICIAL RESPONSE</a>
+        <br /><button class="again" id="againBtn">
+          ↻ Reconsider the potato
+        </button>
+      </section>
+    </main>
+    <canvas id="fxCanvas"></canvas>
+    <div id="greyWash"></div>
+    <div id="rainLayer"></div>
+    <script>
+      /* ================================================================ */
+      /* ======================= JAVA SCRIPT ============================ */
+      /* ================================================================ */
+      const RECIPIENT_EMAIL = "";
+      const EMAIL_SUBJECT = "PPR-v1.0 (Potato Protocol Response)";
+      const SOURCE_CODE_URL = null; // TODO Optional: https://github.com/you/repo/blob/main/index.html
+
+      const $ = (id) => document.getElementById(id);
+      const letterStage = $("letterStage"),
+        game = $("game"),
+        potato = $("potato");
+      const result = $("result");
+      let dragging = false,
+        pointerId = null,
+        startX = 0,
+        startY = 0;
+
+      $("sourceLink").href = SOURCE_CODE_URL || "view-source:" + location.href;
+      $("infoBtn").addEventListener("click", () => {
+        const tip = $("tooltip"),
+          open = tip.style.display === "block";
+        tip.style.display = open ? "" : "block";
+        $("infoBtn").setAttribute("aria-expanded", String(!open));
+      });
+      function openLetter() {
+        if (letterStage.style.display === "none") return;
+        letterStage.style.display = "none";
+        game.classList.add("show");
+        setTimeout(() => confetti(18), 120);
+      }
+      $("letterStage").addEventListener("click", openLetter);
+      function confetti(count = 70) {
+        const colors = [
+          "#ff8e9e",
+          "#91d6a5",
+          "#ffd86f",
+          "#9bbcff",
+          "#c8a4ff",
+          "#fff",
+        ];
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("i");
+          p.className = "confetti";
+          p.style.setProperty("--x", Math.random() * 100 + "vw");
+          p.style.setProperty("--c", colors[i % colors.length]);
+          p.style.setProperty("--dur", 2 + Math.random() * 3 + "s");
+          p.style.setProperty("--r", Math.random() * 180 + "deg");
+          p.style.animationDelay = Math.random() * 0.7 + "s";
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 6000);
+        }
+      }
+      function bucketAt(x, y) {
+        return [...document.querySelectorAll(".bucket")].find((b) => {
+          const r = b.getBoundingClientRect();
+          return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+        });
+      }
+      function setMood(answer) {
+        potato.classList.toggle("mood-yes", answer === "yes");
+        potato.classList.toggle("mood-no", answer === "no");
+        document
+          .querySelectorAll(".bucket")
+          .forEach((b) =>
+            b.classList.toggle("over", b.dataset.answer === answer),
+          );
+      }
+      function beginDrag(e) {
+        if (result.classList.contains("show")) return;
+        dragging = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        potato.setPointerCapture(pointerId);
+        potato.classList.add("dragging");
+        e.preventDefault();
+      }
+      function moveDrag(e) {
+        if (!dragging || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX,
+          dy = e.clientY - startY;
+        potato.style.transform = `translate(${dx}px,${dy}px) rotate(${dx * 0.2}deg) scale(1.18)`;
+        const target = bucketAt(e.clientX, e.clientY);
+        setMood(target ? target.dataset.answer : null);
+      }
+      function endDrag(e) {
+        if (!dragging || e.pointerId !== pointerId) return;
+        dragging = false;
+        potato.classList.remove("dragging");
+        const target = bucketAt(e.clientX, e.clientY);
+        potato.style.transform = "";
+        document
+          .querySelectorAll(".bucket")
+          .forEach((b) => b.classList.remove("over"));
+        potato.classList.remove("mood-yes", "mood-no");
+        if (target) choose(target.dataset.answer);
+      }
+      potato.addEventListener("pointerdown", beginDrag);
+      potato.addEventListener("pointermove", moveDrag);
+      potato.addEventListener("pointerup", endDrag);
+      potato.addEventListener("pointercancel", endDrag);
+
+      const canvas = $("fxCanvas"),
+        ctx = canvas.getContext("2d");
+      let particles = [],
+        fireworksActive = false,
+        fireworkFrame = 0;
+      let fireworksRAF = null;
+      function resizeCanvas() {
+        canvas.width = innerWidth * devicePixelRatio;
+        canvas.height = innerHeight * devicePixelRatio;
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      }
+      addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      function burst(x, y) {
+        const palette = [
+          "#ff5d73",
+          "#ffd85e",
+          "#8ce5b0",
+          "#80cfff",
+          "#d6a2ff",
+          "#fff",
+        ];
+        for (let i = 0; i < 95; i++) {
+          const a = Math.random() * Math.PI * 2,
+            s = 2 + Math.random() * 7;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            life: 65 + Math.random() * 45,
+            max: 110,
+            size: 2 + Math.random() * 4,
+            color: palette[Math.floor(Math.random() * palette.length)],
+          });
+        }
+      }
+      function fireworks() {
+        if (!fireworksActive) return;
+        fireworkFrame++;
+        if (fireworkFrame % 13 === 0)
+          burst(Math.random() * innerWidth, Math.random() * innerHeight * 0.72);
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        particles = particles.filter((p) => p.life > 0);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.vx *= 0.99;
+          p.life--;
+          ctx.globalAlpha = Math.max(0, p.life / p.max);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (fireworksActive) {
+          fireworksRAF = requestAnimationFrame(fireworks);
+        } else {
+          fireworksRAF = null;
+        }
+      }
+      function startFireworks() {
+        fireworksActive = true;
+        fireworkFrame = 0;
+        particles = [];
+
+        // Cancel any previous animation frame.
+        if (fireworksRAF) cancelAnimationFrame(fireworksRAF);
+
+        burst(innerWidth * 0.5, innerHeight * 0.38);
+        fireworks();
+      }
+      function startRain() {
+        const layer = $("rainLayer");
+        layer.innerHTML = "";
+        for (let i = 0; i < 115; i++) {
+          const d = document.createElement("i");
+          d.className = "raindrop";
+          d.style.left = Math.random() * 100 + "%";
+          d.style.animationDuration = 0.55 + Math.random() * 0.8 + "s";
+          d.style.animationDelay = -Math.random() * 2 + "s";
+          d.style.opacity = 0.25 + Math.random() * 0.65;
+          layer.appendChild(d);
+        }
+      }
+      function choose(answer) {
+        if (result.classList.contains("show")) return;
+        game.classList.remove("show");
+        result.classList.add("show");
+        const yes = answer === "yes";
+        document.body.classList.toggle("sad-mode", !yes);
+        $("resultTitle").textContent = yes
+          ? "THE POTATO REJOICES!"
+          : "THE POTATO IS DEVASTATED.";
+        $("resultText").textContent = yes
+          ? "A legendary YES. The potato shall remember this day forever."
+          : "A tragic NO. The potato's dreams have been shattered.";
+        const secret = yes
+          ? "beep-bup biiip / SPUD-YES / 01010011"
+          : "boop-bop böööp / SPUD-NO / 01001110";
+        const body = `{\nprotocol_name='potato',\nversion='v1.0',\ntype='response',\ncontent='${yes ? "YES" : "NO"}',\nsecret_potato_encoding='${secret}',\nchecksum='${yes ? "🥔✨" : "🥔💧"}',\npersonal_message=''\n}`;
+        $("mailBtn").href =
+          `mailto:${encodeURIComponent(RECIPIENT_EMAIL)}?subject=${encodeURIComponent(EMAIL_SUBJECT)}&body=${encodeURIComponent(body)}`;
+        if (yes) {
+          startFireworks();
+        } else {
+          startRain();
+        }
+      }
+      $("againBtn").addEventListener("click", () => {
+        result.classList.remove("show");
+        game.classList.add("show");
+        document.body.classList.remove("sad-mode");
+        fireworksActive = false;
+        particles = [];
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        $("rainLayer").innerHTML = "";
+        potato.style.transform = "";
+        potato.classList.remove("mood-yes", "mood-no");
+        document
+          .querySelectorAll(".bucket")
+          .forEach((b) => b.classList.remove("over"));
+      });
+    </script>
+  </body>
+</html>
