@@ -72,8 +72,7 @@
         font-size: 13px;
         line-height: 1.5;
       }
-      .topbar:hover .tooltip,
-      .topbar:focus-within .tooltip {
+      .tooltip.open {
         display: block;
       }
       .tooltip strong {
@@ -695,6 +694,16 @@
         z-index: 45;
         position: relative;
       }
+      #letterStage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #letterStage .instruction {
+        width: 100%;
+        margin-bottom: 25px;
+        text-align: center;
+      }
       @media (max-height: 650px) {
         h1 {
           font-size: clamp(32px, 7vh, 54px);
@@ -718,7 +727,7 @@
         }
         .bucket {
           width: 145px;
-          min-height: 110px;
+          min-height: 130px;
         }
         .buckets {
           gap: 14px;
@@ -726,6 +735,11 @@
         .letter {
           width: 245px;
           height: 175px;
+        }
+        .result.show {
+          margin-top: -35px;
+          margin-bottom: 20px;
+          padding: 16px 13px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -757,9 +771,8 @@
         <strong>🔍 The Potato Transparency Bureau</strong><br />
         This is a single-file webpage. Your choice stays in this browser until
         you click the email button; that opens your own mail app with a
-        prefilled draft. Nothing is sent automatically.<br /><br />
-        <b>Tech used:</b> HTML, CSS, JavaScript (pointer dragging, animations,
-        <code>mailto:</code> link)<br /><br />
+        prefilled draft. Nothing is sent automatically.<br />
+        <b>Uses:</b> HTML, CSS, JavaScript<br /><br />
 
         To inspect the source code, press either STRG+U or visit
         <a id="sourceLink" href="view-source:" target="_blank" rel="noopener"
@@ -771,6 +784,7 @@
       <h1>THE POTATO<br />PROTOCOL™</h1>
       <section class="stage" aria-label="Invitation">
         <div id="letterStage">
+          <p class="instruction">Click to open invitation.</p>
           <div class="letter-wrap">
             <div class="letter" aria-label="A sealed invitation">
               <div class="stamp">TOP SPUD</div>
@@ -846,7 +860,8 @@
       /* ================================================================ */
       const RECIPIENT_EMAIL = "";
       const EMAIL_SUBJECT = "PPR-v1.0 (Potato Protocol Response)";
-      const SOURCE_CODE_URL = "https://github.com/Corvin-N/potato-protocol/blob/main/index.html";
+      const SOURCE_CODE_URL =
+        "https://github.com/Corvin-N/potato-protocol/blob/main/index.html";
 
       const $ = (id) => document.getElementById(id);
       const letterStage = $("letterStage"),
@@ -860,10 +875,10 @@
 
       $("sourceLink").href = SOURCE_CODE_URL || "view-source:" + location.href;
       $("infoBtn").addEventListener("click", () => {
-        const tip = $("tooltip"),
-          open = tip.style.display === "block";
-        tip.style.display = open ? "" : "block";
-        $("infoBtn").setAttribute("aria-expanded", String(!open));
+        const tip = $("tooltip");
+        const open = tip.classList.toggle("open");
+
+        $("infoBtn").setAttribute("aria-expanded", String(open));
       });
       function openLetter() {
         if (letterStage.style.display === "none") return;
